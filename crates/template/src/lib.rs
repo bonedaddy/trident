@@ -217,11 +217,18 @@ impl TridentTemplates {
         for account in accounts {
             match account {
                 trident_idl_spec::IdlInstructionAccountItem::Single(acc) => {
+                    let has_pda_seeds = acc
+                        .pda
+                        .as_ref()
+                        .map_or(false, |p| !p.seeds.is_empty());
+
                     main_accounts.push(json!({
                         "name": acc.name,
                         "is_signer": acc.signer,
                         "is_writable": acc.writable,
                         "address": acc.address,
+                        "pda": acc.pda,
+                        "has_pda_seeds": has_pda_seeds,
                         "is_composite": false,
                         "composite_type_name": null
                     }));

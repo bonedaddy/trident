@@ -25,7 +25,28 @@
           "accounts": [
             {
               "name": "some_account",
-              "writable": true
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      115,
+                      117,
+                      112,
+                      112,
+                      108,
+                      121,
+                      95,
+                      118,
+                      97,
+                      117,
+                      108,
+                      116
+                    ]
+                  }
+                ]
+              }
             },
             {
               "name": "nested_inner",

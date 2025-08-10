@@ -42,7 +42,7 @@ pub struct ProcessCustomTypesInstructionAccounts {
 #[instruction_data(ProcessCustomTypesInstructionData)]
 #[storage(FuzzAccounts)]
 pub struct CompositeAccountNestedAccounts {
-    #[account(mut)]
+    #[account(mut, seeds = [b"[115, 117, 112, 112, 108, 121, 95, 118, 97, 117, 108, 116]"])]
     pub some_account: TridentAccount,
 
     pub nested_inner: NestedInnerAccounts,
