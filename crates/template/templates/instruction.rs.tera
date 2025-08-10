@@ -17,15 +17,33 @@ pub struct {{ instruction.camel_name }}Instruction {
 #[storage(FuzzAccounts)]
 pub struct {{ instruction.camel_name }}InstructionAccounts {
     {% for account in instruction.accounts %}
-    {% if account.is_signer and account.is_writable %}
-    #[account(mut, signer{% if account.address %}, address = "{{ account.address }}"{% endif %})]
-    {% elif account.is_signer %}
-    #[account(signer{% if account.address %}, address = "{{ account.address }}"{% endif %})]
-    {% elif account.is_writable %}
-    #[account(mut{% if account.address %}, address = "{{ account.address }}"{% endif %})]
-    {% elif account.address %}
-    #[account(address = "{{ account.address }}")]
-    {% endif %}
+    #[account(
+        {%- if account.is_writable -%}mut{%- endif -%}
+        {%- if account.is_signer -%}{% if account.is_writable %}, {% endif %}signer{%- endif -%}
+        {%- if account.address -%}{% if account.is_writable or account.is_signer %}, {% endif %}address = "{{ account.address }}"{%- endif -%}
+        {%- if account.has_pda_seeds -%}
+            {%- if account.is_writable or account.is_signer or account.address %}, {% endif -%}
+            seeds = [
+                {%- for seed in account.pda.seeds -%}
+                    {%- if seed.kind == "const" -%}
+                        b"{{ seed.value }}"
+                    {%- elif seed.kind == "arg" -%}
+                        {{ seed.path }}
+                    {%- elif seed.kind == "account" -%}
+                        {{ seed.path }}.key().as_ref()
+                    {%- elif seed.kind == "programId" or seed.kind == "program" -%}
+                        {{ instruction.program_id }}.as_ref()
+                    {%- else -%}
+                        /* unsupported seed kind: {{ seed.kind }} */
+                    {%- endif -%}
+                    {%- if not loop.last %}, {% endif -%}
+                {%- endfor -%}
+            ]
+            {%- if account.pda.bump_path is defined and account.pda.bump_path -%}, bump = {{ account.pda.bump_path }}
+            {%- elif account.pda.bump is defined and account.pda.bump -%}, bump
+            {%- endif -%}
+        {%- endif -%}
+    )]
     {% if account.is_composite %}
     pub {{ account.name }}: {{ account.composite_type_name }}Accounts,
     {% else %}
@@ -41,15 +59,33 @@ pub struct {{ instruction.camel_name }}InstructionAccounts {
 #[storage(FuzzAccounts)]
 pub struct {{ composite.camel_name }}Accounts {
     {% for account in composite.accounts %}
-    {% if account.is_signer and account.is_writable %}
-    #[account(mut, signer{% if account.address %}, address = "{{ account.address }}"{% endif %})]
-    {% elif account.is_signer %}
-    #[account(signer{% if account.address %}, address = "{{ account.address }}"{% endif %})]
-    {% elif account.is_writable %}
-    #[account(mut{% if account.address %}, address = "{{ account.address }}"{% endif %})]
-    {% elif account.address %}
-    #[account(address = "{{ account.address }}")]
-    {% endif %}
+    #[account(
+        {%- if account.is_writable -%}mut{%- endif -%}
+        {%- if account.is_signer -%}{% if account.is_writable %}, {% endif %}signer{%- endif -%}
+        {%- if account.address -%}{% if account.is_writable or account.is_signer %}, {% endif %}address = "{{ account.address }}"{%- endif -%}
+        {%- if account.has_pda_seeds -%}
+            {%- if account.is_writable or account.is_signer or account.address %}, {% endif -%}
+            seeds = [
+                {%- for seed in account.pda.seeds -%}
+                    {%- if seed.kind == "const" -%}
+                        b"{{ seed.value }}"
+                    {%- elif seed.kind == "arg" -%}
+                        {{ seed.path }}
+                    {%- elif seed.kind == "account" -%}
+                        {{ seed.path }}.key().as_ref()
+                    {%- elif seed.kind == "programId" or seed.kind == "program" -%}
+                        {{ instruction.program_id }}.as_ref()
+                    {%- else -%}
+                        /* unsupported seed kind: {{ seed.kind }} */
+                    {%- endif -%}
+                    {%- if not loop.last %}, {% endif -%}
+                {%- endfor -%}
+            ]
+            {%- if account.pda.bump_path is defined and account.pda.bump_path -%}, bump = {{ account.pda.bump_path }}
+            {%- elif account.pda.bump is defined and account.pda.bump -%}, bump
+            {%- endif -%}
+        {%- endif -%}
+    )]
     {% if account.is_composite %}
     pub {{ account.name }}: {{ account.composite_type_name }}Accounts,
     {% else %}
@@ -64,15 +100,33 @@ pub struct {{ composite.camel_name }}Accounts {
 #[storage(FuzzAccounts)]
 pub struct {{ nested_composite.camel_name }}Accounts {
     {% for account in nested_composite.accounts %}
-    {% if account.is_signer and account.is_writable %}
-    #[account(mut, signer{% if account.address %}, address = "{{ account.address }}"{% endif %})]
-    {% elif account.is_signer %}
-    #[account(signer{% if account.address %}, address = "{{ account.address }}"{% endif %})]
-    {% elif account.is_writable %}
-    #[account(mut{% if account.address %}, address = "{{ account.address }}"{% endif %})]
-    {% elif account.address %}
-    #[account(address = "{{ account.address }}")]
-    {% endif %}
+    #[account(
+        {%- if account.is_writable -%}mut{%- endif -%}
+        {%- if account.is_signer -%}{% if account.is_writable %}, {% endif %}signer{%- endif -%}
+        {%- if account.address -%}{% if account.is_writable or account.is_signer %}, {% endif %}address = "{{ account.address }}"{%- endif -%}
+        {%- if account.has_pda_seeds -%}
+            {%- if account.is_writable or account.is_signer or account.address %}, {% endif -%}
+            seeds = [
+                {%- for seed in account.pda.seeds -%}
+                    {%- if seed.kind == "const" -%}
+                        b"{{ seed.value }}"
+                    {%- elif seed.kind == "arg" -%}
+                        {{ seed.path }}
+                    {%- elif seed.kind == "account" -%}
+                        {{ seed.path }}.key().as_ref()
+                    {%- elif seed.kind == "programId" or seed.kind == "program" -%}
+                        {{ instruction.program_id }}.as_ref()
+                    {%- else -%}
+                        /* unsupported seed kind: {{ seed.kind }} */
+                    {%- endif -%}
+                    {%- if not loop.last %}, {% endif -%}
+                {%- endfor -%}
+            ]
+            {%- if account.pda.bump_path is defined and account.pda.bump_path -%}, bump = {{ account.pda.bump_path }}
+            {%- elif account.pda.bump is defined and account.pda.bump -%}, bump
+            {%- endif -%}
+        {%- endif -%}
+    )]
     {% if account.is_composite %}
     pub {{ account.name }}: {{ account.composite_type_name }}Accounts,
     {% else %}
